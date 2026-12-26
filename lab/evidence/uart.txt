@@ -1,0 +1,11 @@
+ESP-ROM:esp32s3-20210327
+I (331) main_task: Calling app_main()
+RIDE_SIM 0 18 75 0
+RIDE_SIM 1 18 75 5
+RIDE_SIM 2 -1 75 10
+RIDE_SIM 3 -1 75 10
+RIDE_SIM 4 18 -1 10
+RIDE_SIM 5 18 75 15
+RIDE_SIM 6 18 75 20
+RideOS | 120 s | 900 m | 27.0 km/h
+I (341) main_task: Returned from app_main()

@@ -16,7 +16,7 @@ with log.open("wb") as output:
         start_new_session=True,
     )
     try:
-        deadline = time.monotonic() + 60
+        deadline = time.monotonic() + 300
         while time.monotonic() < deadline:
             if marker in log.read_bytes():
                 trace = log.read_text(errors="replace").splitlines()

@@ -1,7 +1,7 @@
 <!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RideOS • Étude R3</title>
 <style>body{margin:auto;padding:4%;max-width:820px;color:#153242;background:#f1f6f6;font:16px/1.5 system-ui}section{background:white;padding:4%;margin:20px 0;border-radius:20px}h1{font-size:2.4em;line-height:1.1}h2{margin-top:0}b,small{color:#006858}table{width:100%;text-align:left}td,th{padding:7px;border-bottom:1px solid #ddd}input{width:88px;padding:6px}meter{width:100%;height:23px}@media print{section{break-inside:avoid}button{display:none}}</style>
-<b>RideOS &nbsp; / &nbsp; R3 &nbsp; • &nbsp; 61611ae</b>
+<b>RideOS &nbsp; / &nbsp; R3 &nbsp; • &nbsp; 45d3207</b>
 <h1>Autonomie et protection du compteur</h1>
 Étude de dimensionnement • Valeurs hypothétiques • IP67 non qualifié
 <section><h2>01 &nbsp; Énergie disponible</h2>
@@ -22,12 +22,24 @@ Coque 64 × 100 mm, hauteur avec vitre 21,2 mm hors têtes de vis. Cavité 48 ×
 <table><tr><th>Épaisseur t<th>Flexion σ<th>Flèche<tr><td>1 mm<td>12.98 MPa<td>0.068 mm<tr><td>1.5 mm<td>5.77 MPa<td>0.020 mm<tr><td>2 mm<td>3.24 MPa<td>0.009 mm</table>
 <p>σ = 3pL²/(4t²) et flèche = 5pL⁴/(32Et³). La première ligne correspond au STEP. Ce calcul ignore les défauts de bord, les chocs, le collage et les contraintes de montage. Sans résistance admissible du verre retenu, aucune marge de sécurité démontrée.</p></section>
 <section><h2>04 &nbsp; Essais à documenter</h2>
-<b>Trace absente pour cette génération</b><p>QEMU cible l’exemple ESP-IDF série. L’écran, la consommation et le comportement radio restent hors essai.</p>
+<b>Trace série disponible • RideOS | 120 s | 900 m | 27.0 km/h</b><p>QEMU cible l’exemple ESP-IDF série. L’écran, la consommation et le comportement radio restent hors essai.</p>
 <ol><li>Relever cotes, jeu, matériau, dureté, couple et lot. Contrôler les empreintes de contact et la continuité du collage.</li>
 <li>Prétester la coque vide avec témoin sec. Documenter masse, traces et déformations avant et après vieillissement, vibrations et cycles thermiques.</li>
 <li>Confier la configuration finale à un laboratoire selon IEC 60529. IP6X exige l’absence de pénétration de poussière. IPX7 pour ce format prévoit le point bas à 1 m pendant 30 min, avec vérification des critères d’entrée d’eau nuisible et de sécurité.</li>
 <li>Archiver photos, numéros de série, conditions et procès-verbaux. Vérifier séparément pluie dynamique et jets.</li></ol></section>
-<button onclick="print()">Imprimer ou enregistrer en PDF</button>
+<section><h2>05 &nbsp; Relecture de la sortie série S3</h2>
+        <p>Trames synthétiques du firmware sous QEMU. Déplacer le curseur pour explorer la perte GPS à 2 et 3 s, puis la coupure de cadence à 4 s.</p>
+        <div id="display" style="background:#102b37;color:white;padding:22px;border-radius:14px;font-size:22px"></div>
+        <input aria-label="Seconde" id="frame" style="width:100%" type="range" min="0" max="6" value="0">
+        <script>
+        const frames=[[0, 18, 75, 0], [1, 18, 75, 5], [2, -1, 75, 10], [3, -1, 75, 10], [4, 18, -1, 10], [5, 18, 75, 15], [6, 18, 75, 20]], slider=document.getElementById('frame')
+        function show(){
+          const [t,v,r,d]=frames[slider.value]
+          document.getElementById('display').textContent=t+' s   /   '+(v<0?'—':v)+' km/h   /   '+(r<0?'—':r)+' tr/min   /   '+d+' m'
+        }
+        slider.oninput=show;show()
+        </script>
+        <table><tr><th>s<th>km/h<th>tr/min<th>m<tr><td>0<td>18<td>75<td>0<tr><td>1<td>18<td>75<td>5<tr><td>2<td>—<td>75<td>10<tr><td>3<td>—<td>75<td>10<tr><td>4<td>18<td>—<td>10<tr><td>5<td>18<td>75<td>15<tr><td>6<td>18<td>75<td>20</table></section><button onclick="print()">Imprimer ou enregistrer en PDF</button>
 <script>
 function update(){
  const c=document.querySelector('#cap'),x=document.querySelector('#extra'),out=document.querySelector('#energy')
