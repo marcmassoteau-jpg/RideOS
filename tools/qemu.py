@@ -19,6 +19,17 @@ with log.open("wb") as output:
         deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
             if marker in log.read_bytes():
+                trace = log.read_text(errors="replace").splitlines()
+                frames = [line for line in trace if line.startswith("RIDE_SIM ")]
+                expected = [
+                    f"RIDE_SIM {i} {speed} {rpm} {metres}"
+                    for i, (speed, rpm, metres) in enumerate([
+                        (18,75,0), (18,75,5), (-1,75,10), (-1,75,10),
+                        (18,-1,10), (18,75,15), (18,75,20)])
+                ]
+                if frames != expected:
+                    raise SystemExit(f"Unexpected S3 frames: {frames}")
+                print(*frames, sep="\n")
                 print(marker.decode())
                 break
             if process.poll() is not None:

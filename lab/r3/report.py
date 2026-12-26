@@ -6,9 +6,29 @@ root=Path(__file__).resolve().parents[2]
 rev=subprocess.check_output(['git','rev-parse','--short','HEAD'],cwd=root,text=True).strip()
 log=root/'build/idf/qemu.log'
 marker='RideOS | 120 s | 900 m | 27.0 km/h'
+replay=''
 status='Trace absente pour cette génération'
 if log.exists() and marker in log.read_text(errors='ignore'):
     status='Trace série disponible • '+marker
+    samples=[]
+    for line in log.read_text(errors='ignore').splitlines():
+        if line.startswith('RIDE_SIM '):
+            samples.append(list(map(int,line.split()[1:])))
+    if len(samples)==7:
+        replay="""<section><h2>05 &nbsp; Relecture de la sortie série S3</h2>
+        <p>Trames synthétiques du firmware sous QEMU. Déplacer le curseur pour explorer la perte GPS à 2 et 3 s, puis la coupure de cadence à 4 s.</p>
+        <div id="display" style="background:#102b37;color:white;padding:22px;border-radius:14px;font-size:22px"></div>
+        <input aria-label="Seconde" id="frame" style="width:100%" type="range" min="0" max="6" value="0">
+        <script>
+        const frames=DATA, slider=document.getElementById('frame')
+        function show(){
+          const [t,v,r,d]=frames[slider.value]
+          document.getElementById('display').textContent=t+' s   /   '+(v<0?'—':v)+' km/h   /   '+(r<0?'—':r)+' tr/min   /   '+d+' m'
+        }
+        slider.oninput=show;show()
+        </script>
+        <table><tr><th>s<th>km/h<th>tr/min<th>m""".replace('DATA',str(samples))
+        replay+=''.join('<tr>'+''.join('<td>'+('—' if x<0 else str(x)) for x in frame) for frame in samples)+'</table></section>'
 def squeeze(d,h):return 100*(1-h/d)
 def fill(d,w,h):return 100*pi*d*d/(4*w*h)
 assert 19.99<squeeze(1.5,1.2)<20.01
@@ -49,7 +69,7 @@ Coque 64 × 100 mm, hauteur avec vitre 21,2 mm hors têtes de vis. Cavité 48 ×
 <li>Prétester la coque vide avec témoin sec. Documenter masse, traces et déformations avant et après vieillissement, vibrations et cycles thermiques.</li>
 <li>Confier la configuration finale à un laboratoire selon IEC 60529. IP6X exige l’absence de pénétration de poussière. IPX7 pour ce format prévoit le point bas à 1 m pendant 30 min, avec vérification des critères d’entrée d’eau nuisible et de sécurité.</li>
 <li>Archiver photos, numéros de série, conditions et procès-verbaux. Vérifier séparément pluie dynamique et jets.</li></ol></section>
-<button onclick="print()">Imprimer ou enregistrer en PDF</button>
+{replay}<button onclick="print()">Imprimer ou enregistrer en PDF</button>
 <script>
 function update(){{
  const c=document.querySelector('#cap'),x=document.querySelector('#extra'),out=document.querySelector('#energy')
