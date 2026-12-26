@@ -27,3 +27,5 @@
   in build/kicad-demo-drc.rpt. No RideOS electrical validation.
 
 - RideOS Lab in lab/index.html includes CAD downloads and a simulated GPIO bench. Run node lab/test.cjs. No hardware qualification.
+
+- Lab V2 ran in Chromium at 1366x900 and 390x844 from the local HTML. R3 enclosure and power study in lab/r3. No ingress, material or battery testing.

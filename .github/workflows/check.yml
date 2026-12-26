@@ -23,3 +23,35 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r tools/cad-macos-arm64.txt
       - run: python tests/cad.py
+  engineering:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install cadquery==2.7.0 playwright
+          python -m playwright install --with-deps chromium
+          python lab/browser_test.py
+          python lab/r3/housing.py
+      - name: Compile and emulate the ESP32-S3 serial firmware
+        run: |
+          mkdir -p .tools
+          curl -fsSL https://github.com/espressif/qemu/releases/download/esp-develop-9.0.0-20240606/qemu-xtensa-softmmu-esp_develop_9.0.0_20240606-x86_64-linux-gnu.tar.xz -o .tools/xtensa.tar.xz
+          echo '071d117c44a6e9a1bc8664ab63b592d3e17ceb779119dcb46c59571a4a7a88c9  .tools/xtensa.tar.xz' | sha256sum -c -
+          tar -xf .tools/xtensa.tar.xz -C .tools
+          docker run --rm -v "$PWD:/project" -w /project espressif/idf:v5.5.1 sh tools/s3.sh
+      - if: always()
+        run: python lab/r3/report.py && python lab/r3/check_report.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RideOS-${{ github.sha }}
+          path: |
+            lab/r3/rapport.html
+            lab/r3/rapport.pdf
+            lab/r3/R3.step
+            lab/evidence/*.png
+            build/idf/qemu.log
