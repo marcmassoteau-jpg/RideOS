@@ -1,0 +1,13 @@
+poste;prototype_min;prototype_max;serie100_min;serie100_max
+Écran Sharp monochrome et nappe;32;58;23;38
+Module GNSS SAM-M10Q;20;36;14;23
+ESP32-S3-MINI et passifs RF;6;12;4;7
+Cellule protégée 2 000 mAh;15;24;9;15
+Alimentation, protections et charge;10;20;4;9
+Stockage, capteurs et connectique;14;26;7;14
+Quatre touches et membranes;9;22;4;9
+PCB et pose des composants;45;100;11;23
+Coque et cadre imprimés;35;85;16;32
+Vitre, collage, joint et vis;18;42;7;16
+Insert et support vélo;14;28;6;12
+Assemblage final et contrôle;25;60;10;23

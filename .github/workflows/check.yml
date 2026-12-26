@@ -38,6 +38,11 @@ jobs:
           (cd lab/r4 && python book.py)
           python -m playwright install --with-deps chromium
           python lab/browser_test.py
+          python lab/r5/case.py
+          python lab/r5/pcb.py
+          python lab/r5/study.py
+          python lab/r5/report.py
+          python lab/r5/test_report.py
           python lab/r3/housing.py
       - name: Compile and emulate the ESP32-S3 serial firmware
         run: |
@@ -60,5 +65,6 @@ jobs:
             lab/r4/mesh.csv
             lab/r4/R4.pdf
             lab/r4/*.step
+            lab/r5/
             lab/evidence/*.png
             build/idf/qemu.log

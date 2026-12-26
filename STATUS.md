@@ -34,3 +34,5 @@
 - R4 glass study in lab/r4. Linux CI now handles CAD calibration after macOS capacity failures.
 
 - R4 visual concept, Blender, GLB, offline viewer and engineering report in lab/r4. CI run 51996654450 passed all four jobs. Component references provisional.
+
+- R5 fit prototype and cost calculator in lab/r5. STEP round trip and pair checks passed locally. KiCad placement only. Synthetic engineering estimates, no fabrication or IP testing.

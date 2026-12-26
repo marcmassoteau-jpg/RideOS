@@ -36,3 +36,7 @@ Expect 11 seconds elapsed, 9 active and 30 m. See [verification](docs/verificati
 ## RideOS Lab
 
 [Interactive model and GPIO tests](lab/README.md) · [Engineering dossier](lab/RideOS.pdf)
+
+## R5
+
+[Fit prototype, assumptions and cost model](lab/r5/README.md) · [Offline calculator](lab/r5/R5.html)
