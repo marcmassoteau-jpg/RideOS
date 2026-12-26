@@ -32,3 +32,7 @@ The [dashboard](firmware/core/dashboard.hpp) accepts timestamped observations an
 After the host checks, run `build/host/rideos_replay 5`. Choose 1, 5, 10 or 100
 for a playback multiplier, or omit it for unpaced playback. All fields are synthetic.
 Expect 11 seconds elapsed, 9 active and 30 m. See [verification](docs/verification.md).
+
+## RideOS Lab
+
+[Interactive model and GPIO tests](lab/README.md) · [Engineering dossier](lab/RideOS.pdf)

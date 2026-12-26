@@ -1,16 +1,32 @@
-<!doctype html><html lang=fr><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>RideOS • Étude 01</title>
+<!doctype html><html lang=fr><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>RideOS • Banc interactif</title>
 <style>
 *{box-sizing:border-box}body{background:#edf1f3;color:#132636;font:16px Arial;margin:0}header,main{max-width:1120px;margin:auto;padding:22px;display:flex;justify-content:space-between;align-items:center}header{border-bottom:1px solid #bcc9cf;font-size:13px;letter-spacing:2px}strong{font-size:24px;letter-spacing:-1px}main{gap:20px}section{flex:1;text-align:center}canvas{width:100%;height: min(70vh,640px);touch-action:none;cursor:grab;background:radial-gradient(white,#dae3e7);border-radius:24px}aside{width:350px;padding:26px;border-radius:22px;background:white}h1{font-size:32px;letter-spacing:-1.5px;margin:12px 0}small,b{color:#007862}p{font-size:14px;line-height:1.5;color:#536573}button{font:bold 14px Arial;padding:12px 14px;background:#eaf0f3;border:0;border-radius:10px;margin:4px 2px;cursor:pointer;color:inherit}button:hover{background:#cedeeb}#go{background:#0b705f;color:white}input{width:100%;accent-color:#087864}hr{border:0;border-top:1px solid #ddd;margin:22px 0}output{font:15px monospace;display:block;margin:14px 0} @media(max-width:760px){main{display:block;padding:10px}aside{width:100%}canvas{height:46vh}}
+
+.lab{max-width:1076px;margin:0 auto 35px;padding:26px;background:white;border-radius:22px;text-align:left}
+.lab a{display:inline-block;color:#006953;margin:8px 14px 0 0}pre{background:#142939;color:#98f6da;padding:18px;border-radius:12px;white-space:pre-wrap;line-height:1.6}h2{letter-spacing:-1px}#pins{display:flex;flex-wrap:wrap;gap:6px}#pins button{touch-action:manipulation}#pins button:active{background:#ff965a}
+@media(max-width:760px){.lab{margin:10px;padding:18px}header{padding:14px}}
 </style>
-<header><strong>RideOS<span style="color:#009478">.</span></strong>LAB &nbsp; / &nbsp; 01</header>
+<header><strong>RideOS<span style="color:#009478">.</span></strong>LAB &nbsp; / &nbsp; 02</header>
 <main><section><canvas id="cv"></canvas><p>Glisser pour pivoter · Vue 3D simplifiée</p>
 <button onclick="a=t=e=0;draw()">Face</button><button onclick="a=.38;t=.52;e=0;draw()">Perspective</button><button onclick="a=.55;t=1.04;e=1;draw()">Éclaté</button></section>
-<aside><small>PROTOTYPE &nbsp; / &nbsp; 56 × 92 × 23 mm</small><h1>Compteur route</h1><p id="desc"></p><hr>
+<aside><a href="#bench" style="float:right;color:#087864;font-size:13px">Banc GPIO ↓</a><small>PROTOTYPE &nbsp; / &nbsp; 56 × 92 × 23 mm</small><h1>Compteur route</h1><p id="desc"></p><hr>
 <b>Sortie simulée</b><output id="stats"></output>
 <label>Vitesse &nbsp; <b id="v"></b></label><input id="speed" type="range" max="70" value="28">
 <button id="go" onclick="tick();run=!run;draw()">Démarrer</button><button onclick="tick();lost=!lost;draw()" id="gps"></button>
 <br><button onclick="page=1-page;draw()">Changer de page</button><button onclick="run=false;km=sec=0;draw()">Remise à zéro</button>
 <hr><small>ÉTUDE MÉCANIQUE</small><p>Dimensions proposées · Étanchéité à tester. Les données sont synthétiques. Cette interface ne charge aucun micrologiciel.</p></aside></main>
+<section class="lab" id="bench">
+<small>ESP32-S3 &nbsp; / &nbsp; MODÈLE LOGIQUE</small>
+<h2>Trois entrées numériques</h2>
+<p>Montage Wokwi générique, actif à 0 avec résistances de rappel. Chaque clic simule un appui puis un relâchement. Filtrage de 25 ms. Ce banc est indépendant du compteur à quatre touches et ne charge aucun firmware.</p>
+<div id="pins"><button onclick="press(0)">GPIO 4 · Précédent</button><button onclick="press(1)">GPIO 5 · Suivant</button><button onclick="press(2)">GPIO 6 · Signal cadence</button></div>
+<pre id="serial" aria-live="polite"></pre>
+<button onclick="checks()">Relancer les tests</button><button onclick="downloadReport()">Exporter le rapport JSON</button><button onclick="resetBench()">Réinitialiser le banc</button>
+<pre id="results"></pre>
+<p>Ces tests déterministes portent sur la logique JavaScript. Le matériel, la radio et l’étanchéité restent à qualifier. Compression nominale du joint actuel : 0 %.</p>
+<hr><b>Fichiers du projet</b><br>
+<a href="RideOS.pdf">Dossier PDF</a><a href="RideOS.step" download>Modèle STEP</a><a href="wokwi/diagram.json" download>Schéma Wokwi</a><a href="wokwi/sketch.ino" download>Code Arduino</a><a href="bom.csv" download>Composants</a>
+</section>
 <script>
 const parts=PARTS,C=cv.getContext('2d')
 let a=.38,t=.52,e=0,run=false,lost=false,km=0,sec=0,page=0,last=performance.now()
@@ -36,4 +52,55 @@ go.innerText=run?'Pause':'Démarrer';gps.innerText=lost?'Rétablir GPS':'Couper 
 cv.onpointerdown=q=>cv.setPointerCapture(q.pointerId)
 cv.onpointermove=q=>{if(cv.hasPointerCapture(q.pointerId)){a+=q.movementX*.012;t=Math.max(0,Math.min(1.42,t+q.movementY*.01));draw()}}
 speed.oninput=draw;window.onresize=draw;setInterval(()=>{tick();if(run)draw()},250);draw()
+
+function board(){
+ const pins=[4,5,6].map(()=>({raw:1,stable:1,at:0}))
+ const state={page:1,count:0,radio:true}
+ function sample(i,v,ms){
+  const p=pins[i]
+  if(v!==p.raw){p.raw=v;p.at=ms}
+  if(v!==p.stable && ms-p.at>=25){
+   p.stable=v
+   if(!v){
+    state.count++
+    if(i===2)state.radio=!state.radio
+    else state.page=(state.page+(i===0?1:3))%3+1
+   }
+  }
+ }
+ return {state,sample}
+}
+let device,clock,report
+function showBench(){
+ const s=device.state
+ serial.textContent='SIM   /   '+s.count+' événements   ·   Page '+s.page+'/3   ·   Cadence '+(s.radio?'75 tr/min':'—')
+}
+function resetBench(){device=board();clock=0;showBench()}
+function pulse(b,i,start){
+ for(const [v,dt] of [[0,0],[0,30],[1,80],[1,110]])b.sample(i,v,start+dt)
+}
+function press(i){pulse(device,i,clock);clock+=120;showBench()}
+function checks(){
+ let tests=[],b=board()
+ const check=(nom,ok)=>tests.push({nom,ok})
+ b.sample(0,0,0);b.sample(0,0,24);b.sample(0,1,25)
+ check('Rebond de 24 ms ignoré',b.state.count===0)
+ b.sample(0,0,30);b.sample(0,0,55);b.sample(0,0,900)
+ check('Appui long compté une fois',b.state.count===1)
+ check('Page précédente 1 → 3',b.state.page===3)
+ pulse(b,1,1000);check('Page suivante 3 → 1',b.state.page===1)
+ pulse(b,2,1200);check('Perte de cadence',!b.state.radio)
+ pulse(b,2,1400);check('Retour de cadence',b.state.radio)
+ b=board()
+ for(let i=0;i<30;i++)pulse(b,i%3,i*120)
+ check('30 appuis, 30 événements',b.state.count===30)
+ report={date:new Date().toISOString(),mode:'Simulation JS • GPIO 4/5/6',tests}
+ results.textContent=tests.filter(t=>t.ok).length+' / '+tests.length+' contrôles réussis\n'+tests.map(t=>(t.ok?'✓ ':'✗ ')+t.nom).join('\n')
+}
+function downloadReport(){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({...report,session:device.state},null,2)],{type:'application/json'}))
+ a.download='RideOS-tests.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+resetBench();checks()
 </script></html>

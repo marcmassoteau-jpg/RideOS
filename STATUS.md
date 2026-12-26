@@ -25,3 +25,5 @@
 - KiCad 10.0.6 installed in ~/Applications. Bundled ecc83-pp demo ERC clean
   after default library setup. DRC reported two silkscreen edge warnings
   in build/kicad-demo-drc.rpt. No RideOS electrical validation.
+
+- RideOS Lab in lab/index.html includes CAD downloads and a simulated GPIO bench. Run node lab/test.cjs. No hardware qualification.

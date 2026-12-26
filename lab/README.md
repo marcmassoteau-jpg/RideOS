@@ -19,3 +19,10 @@ Essai proposé, non exécuté dans Wokwi. Touches 1, 2, 3 pour précédent,
 suivant, perte de cadence. Dix cycles appui/relâchement par touche.
 Attendre un seul événement par appui, 30 au total, même avec appui long.
 Aucune bibliothèque externe. Ce montage de substitution ne cible pas la Feather.
+
+## Version web 02
+
+Descendre au banc GPIO pour tester les trois boutons et télécharger le rapport JSON.
+Garder les fichiers associés dans le même dossier pour les téléchargements.
+Exécuter `node lab/test.cjs` depuis la racine pour les contrôles hors navigateur.
+Le PDF et les images archivés illustrent la version initiale.
