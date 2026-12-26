@@ -1,0 +1,39 @@
+<!doctype html><html lang=fr><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>RideOS • Étude 01</title>
+<style>
+*{box-sizing:border-box}body{background:#edf1f3;color:#132636;font:16px Arial;margin:0}header,main{max-width:1120px;margin:auto;padding:22px;display:flex;justify-content:space-between;align-items:center}header{border-bottom:1px solid #bcc9cf;font-size:13px;letter-spacing:2px}strong{font-size:24px;letter-spacing:-1px}main{gap:20px}section{flex:1;text-align:center}canvas{width:100%;height: min(70vh,640px);touch-action:none;cursor:grab;background:radial-gradient(white,#dae3e7);border-radius:24px}aside{width:350px;padding:26px;border-radius:22px;background:white}h1{font-size:32px;letter-spacing:-1.5px;margin:12px 0}small,b{color:#007862}p{font-size:14px;line-height:1.5;color:#536573}button{font:bold 14px Arial;padding:12px 14px;background:#eaf0f3;border:0;border-radius:10px;margin:4px 2px;cursor:pointer;color:inherit}button:hover{background:#cedeeb}#go{background:#0b705f;color:white}input{width:100%;accent-color:#087864}hr{border:0;border-top:1px solid #ddd;margin:22px 0}output{font:15px monospace;display:block;margin:14px 0} @media(max-width:760px){main{display:block;padding:10px}aside{width:100%}canvas{height:46vh}}
+</style>
+<header><strong>RideOS<span style="color:#009478">.</span></strong>LAB &nbsp; / &nbsp; 01</header>
+<main><section><canvas id="cv"></canvas><p>Glisser pour pivoter · Vue 3D simplifiée</p>
+<button onclick="a=t=e=0;draw()">Face</button><button onclick="a=.38;t=.52;e=0;draw()">Perspective</button><button onclick="a=.55;t=1.04;e=1;draw()">Éclaté</button></section>
+<aside><small>PROTOTYPE &nbsp; / &nbsp; 56 × 92 × 23 mm</small><h1>Compteur route</h1><p id="desc"></p><hr>
+<b>Sortie simulée</b><output id="stats"></output>
+<label>Vitesse &nbsp; <b id="v"></b></label><input id="speed" type="range" max="70" value="28">
+<button id="go" onclick="tick();run=!run;draw()">Démarrer</button><button onclick="tick();lost=!lost;draw()" id="gps"></button>
+<br><button onclick="page=1-page;draw()">Changer de page</button><button onclick="run=false;km=sec=0;draw()">Remise à zéro</button>
+<hr><small>ÉTUDE MÉCANIQUE</small><p>Dimensions proposées · Étanchéité à tester. Les données sont synthétiques. Cette interface ne charge aucun micrologiciel.</p></aside></main>
+<script>
+const parts=[["Coque", "#344451", 0, [56, 92, 9, 0, 17]], ["Cellule", "#aab8c6", 1, [38, 52, 3, 3, 5, -10]], ["Carte", "#08786b", 2, [42, 24, 2, 9, 4, -24]], ["GNSS", "#caa567", 2, [18, 18, 2, 4, 6, 26]], ["Afficheur", "#172431", 3, [45, 66, 3, 14, 3, 6]], ["Joint", "#20d5ad", 4, [54, 90, 8, 17, 1]], ["Cadre", "#263745", 5, [56, 92, 9, 18, 3]], ["Vitre", "#101e29", 6, [46, 66, 4, 21, 1, 6]], ["Touche0", "#657889", 6, [9, 7, 2, 21, 2, -35, -18]], ["Touche1", "#657889", 6, [9, 7, 2, 21, 2, -35, -6]], ["Touche2", "#657889", 6, [9, 7, 2, 21, 2, -35, 6]], ["Touche3", "#ff7949", 6, [9, 7, 2, 21, 2, -35, 18]]],C=cv.getContext('2d')
+let a=.38,t=.52,e=0,run=false,lost=false,km=0,sec=0,page=0,last=performance.now()
+function tick(){let now=performance.now(),d=(now-last)/1000;last=now;if(run){sec+=d;if(!lost)km+=speed.value*d/3600}}
+function draw(){
+let w=cv.width=cv.clientWidth*2,h=cv.height=cv.clientHeight*2,s=Math.min(w/126,h/(e?204:137)),c=Math.cos(a),u=Math.sin(a),f=Math.cos(t),g=Math.sin(t)
+function at(z){C.setTransform(s*c,s*u*f,-s*u,s*c*f,w/2,h/2-(z-11-e*54)*s*g)}
+function box(x,y,W,H,r,color){C.fillStyle=color;C.beginPath();C.roundRect(x-W/2,y-H/2,W,H,r);C.fill()}
+at(-3);C.shadowBlur=35;C.shadowColor='#18334777';box(0,0,53,89,9,'#15283636');C.shadowBlur=0
+for(let [n,col,l,[W,H,r,z,d,Y=0,X=0]] of [...parts].sort((p,q)=>p[3][3]-q[3][3]+18*e*(p[2]-q[2]))){
+z+=18*l*e
+for(let j=0;j<d;j+=.16){at(z+j);box(X,-Y,W,H,r,col);box(X,-Y,W,H,r,'#00112555')}
+at(z+d);box(X,-Y,W,H,r,col)
+if(n=='Joint')box(0,0,50,86,6,'#e9eff2')
+if(n=='Cadre')box(0,-6,42,62,2,'#101d28')
+if(n=='Carte')for(let i=-1;i<=1;i++)box(i*12,24,9,12,1,'#163441')
+function txt(str,y,size,color='#fff',x=0){C.fillStyle=color;C.textAlign='center';C.font='bold '+size+'px Arial';C.fillText(str,x,y)}
+if(n=='Vitre'){txt('RideOS    /    SIM',-31,3.3,'#63efd4');txt(page?km.toFixed(2):lost?'—':speed.value,-12,page?11:17);txt(page?'KILOMÈTRES':lost?'GPS PERDU':'KM/H',-5,3,lost?'#ff8855':'#a9bfce');box(0,0,36,.3,0,'#506579');txt(page?Math.floor(sec)+' s':km.toFixed(2)+' km',10,7);txt(run?'EN COURS':'PAUSE',19,3,'#63efd4')}
+if(n.startsWith('Touche'))txt(['‹','›','•','Ⅱ'][+n.slice(-1)],36.5,4,'white',X)
+}
+desc.innerText=e?'Du fond vers la face : coque, batterie, GNSS et carte, écran, joint vert, cadre, vitre et touches.':'Écran cible de 2,95 pouces et quatre touches. Utiliser les commandes du panneau pour tester le trajet.'
+go.innerText=run?'Pause':'Démarrer';gps.innerText=lost?'Rétablir GPS':'Couper GPS';stats.innerText=Math.floor(sec)+' s   /   '+km.toFixed(3)+' km   /   GPS '+(lost?'—':'OK');v.innerText=speed.value+' km/h'}
+cv.onpointerdown=q=>cv.setPointerCapture(q.pointerId)
+cv.onpointermove=q=>{if(cv.hasPointerCapture(q.pointerId)){a+=q.movementX*.012;t=Math.max(0,Math.min(1.42,t+q.movementY*.01));draw()}}
+speed.oninput=draw;window.onresize=draw;setInterval(()=>{tick();if(run)draw()},250);draw()
+</script></html>

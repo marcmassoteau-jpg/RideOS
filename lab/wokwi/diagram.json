@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "author": "RideOS",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-s3-devkitc-1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "b0",
+      "top": 0,
+      "left": 250,
+      "attrs": {
+        "color": "green",
+        "key": "1"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "b1",
+      "top": 80,
+      "left": 250,
+      "attrs": {
+        "color": "blue",
+        "key": "2"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "b2",
+      "top": 160,
+      "left": 250,
+      "attrs": {
+        "color": "red",
+        "key": "3"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "b0:1.l",
+      "esp:4",
+      "green",
+      []
+    ],
+    [
+      "b0:2.l",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "b1:1.l",
+      "esp:5",
+      "blue",
+      []
+    ],
+    [
+      "b1:2.l",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "b2:1.l",
+      "esp:6",
+      "red",
+      []
+    ],
+    [
+      "b2:2.l",
+      "esp:GND.1",
+      "black",
+      []
+    ]
+  ]
+}
