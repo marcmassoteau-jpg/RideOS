@@ -1,0 +1,11 @@
+stage,item,quantity,usd_low,usd_high,decision,reference
+A,Adafruit ESP32-S3 Reverse TFT Feather PCB antenna 5691,1,24.95,24.95,bench board,https://www.adafruit.com/product/5691
+A,USB-C data cable,1,0,10,reuse if available,
+B,3.3 V UART GNSS breakout with antenna - u-blox MAX-M10S candidate,1,30,65,check pins and antenna first,
+B,3.3 V compatible SPI microSD breakout,1,5,15,check shared bus,
+B,16 or 32 GB microSD card,1,8,15,reuse if available,
+B,Headers and jumper kit,1,5,12,match actual connectors,
+C,BMP390 I2C breakout,1,10,25,optional barometer,
+D,Sunlight readable display,1,,,compare samples before CAD,
+D,Protected battery and matched charging system,1,,,size after measurements,
+D,Enclosure and replaceable mount,1,,,measure cockpit first,

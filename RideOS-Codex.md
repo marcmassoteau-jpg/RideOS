@@ -1,0 +1,51 @@
+# RideOS • Engineering kickoff
+
+Act as RideOS’s embedded developer, electronics designer, mechanical CAD designer and test engineer. Work in the existing repository. Implement, execute, inspect and correct the work. Teach me enough to reproduce each experiment. Aim for a reliable, repairable road cycling computer for my Scott Addict 30 with Shimano 105 Di2.
+
+## Start every session here
+
+Read AGENTS.md, README.md, STATUS.md, KICKOFF.md, docs/, hardware/, tests/, simulator and CI. Inspect Git status and preserve local changes. The current checkout takes precedence over the starter snapshot. This request expands the original R01-only kickoff into a phased project. Keep R01 independently testable. Preserve existing task IDs and completed work. Maintain a short implementation checklist and a requirements-to-tests table in the repo.
+
+Run python3 tests/check.py and existing relevant tests first. Record any baseline failures. Detect OS, CPU architecture, tools and versions. Provide a read-only doctor command and an explicit opt-in setup script for macOS, plus Linux instructions for CI and a Raspberry Pi 5. Prefer isolated environments and lock versions after verifying compatibility. Give exact install steps for missing software, explain size or license constraints when relevant and keep optional dependencies out of offline core tests. Never print secrets or upload private files to a simulator.
+
+## First working session
+
+Deliver a working vertical slice before expanding scope. If R01 is incomplete, implement its C++17 core, fake clock, deterministic fixture and tests first. Use sim/index.html as the behavior reference. Give me one command to run tests and one to replay a synthetic ride locally. A terminal renderer is acceptable as the first fallback. Show live versus SIM, a real zero, GPS loss and recovery, a sensor disconnect, pause/resume and final summary. Assert expected elapsed time and distance numerically. Add CI. Then begin the next unblocked work below. Do not end with only a plan or empty directories.
+
+Keep changes reviewable and independently runnable. Continue through feasible tasks in order. If a hardware measurement, license, tool or decision blocks one task, document the blocker and continue independent software, circuit and CAD work. At a session boundary update STATUS.md with evidence and an exact resume command. Do not purchase, publish, send designs for fabrication or flash physical devices without my instruction.
+
+## 1. Shared firmware and ride replay
+
+- Keep firmware/core standard C++17 without Arduino, filesystem, radio or graphics dependencies. Inject clock, sensors, storage, display and buttons. Define units, monotonic timestamps, validity and source. Separate UTC from elapsed time, and display units from SI storage.
+- Test independent freshness, missing fields, legitimate zero, out-of-order data, timer wrap, reconnect, button debounce, page changes and pause semantics. Preserve accumulated distance across dropouts and prevent jumps across gaps. Di2 is optional and read-only. Never issue shift or configuration commands. Require a new snapshot on reconnect and handle event-only gear values independently of cadence.
+- Add seeded offline replay at 1x, 5x, 10x, 100x and unpaced CI speed. Ensure playback speed does not change the result. Support local GPX first, FIT later after checking licensing. Keep personal tracks and identifiers ignored by Git. Mark generated sensor fields. Inject GPS drift, invalid fix, BLE dropouts, low battery, full storage, interrupted writes and reboot. Verify saved GPX independently, including recovery of the last complete points.
+- Build an LVGL desktop app with SDL and CMake on macOS/Linux. Share the screen code with firmware where feasible. Map three physical buttons to keyboard controls. Start at 240 × 135 with integer zoom and a clear SIM indicator. Save reproducible screenshots for normal, stale, paused, low battery and recovery states. Test for clipping. Keep the eventual larger four-button concept separate.
+
+## 2. Firmware targets and simulation
+
+- Start from the proposed Adafruit ESP32-S3 Reverse TFT Feather #5691 using Arduino C++ unless the checkout has a newer decision. Verify board ID, display, power enable, USB, buttons, flash and PSRAM against official sources. Compile a minimal display and button demo, report memory usage and document upload and recovery. Never infer physical success from compilation.
+- Add a separate Wokwi ESP32-S3 target with diagram.json, wokwi.toml, reproducible build and instructions. Use supported display and button parts. Document every difference from the Feather, including resolution, controller, pin map and polarity. Use synthetic UART GNSS input if practical. Test startup, button navigation and data loss. Keep simulator pins out of real board builds. Check service terms and privacy before cloud execution.
+- Evaluate Espressif QEMU against the actual toolchain. If useful, build a minimal ESP-IDF S3 test harness linking the same core and assert a serial success marker with a timeout. Keep it separate from the Arduino target. Record unsupported peripherals and skip with a specific reason when unavailable. Do not migrate frameworks solely to enable emulation.
+- Run offline host tests on every change. Separate firmware compile, replay, desktop screenshot, emulation, electronics and CAD checks so missing optional tools are visible. Run feasible checks locally and report remote CI separately.
+
+## 3. Electronics bench and KiCad
+
+- Deliver a real, editable KiCad project for the staged bench assembly. Start with USB-powered Feather and onboard peripherals. Then add one verified 3.3 V UART GNSS breakout, SPI microSD and optional I2C barometer in separate stages. Check the BOM and exact module revisions. Mark candidates and unknown pins as unresolved. Never invent a pinout just to complete the schematic.
+- Cite manufacturer schematics, datasheets, drawings, revisions and pages. Maintain a machine-readable net/pin table cross-checked against firmware, KiCad netlist and simulator mapping. Include connector orientation, physical labels, GPIO numbers, rail voltages, signal directions, pull-ups, chip selects, shared buses, boot constraints, antenna keep-outs and test points.
+- Produce a readable schematic PDF, color wiring guide, staged BOM with exact part numbers, and step-by-step bench cards. Run KiCad ERC, inspect warnings and explain any exclusions. Check rail current and transient headroom, logic levels, regulator dissipation, USB/battery power paths and runtime assumptions. Use ngspice only for meaningful subcircuits with documented models and assumptions. Compare results with hand calculations and specify what must be measured.
+- For each bench card specify tools, unpowered checks, setup, current limiting where appropriate, measurement points, expected values with sourced tolerances, abort conditions, diagnostic steps and a blank results log. Start with the board alone. Verify connector polarity and charger compatibility before battery use. Keep battery and charging design provisional pending actual part selection. Include a firmware self-test and serial logging instructions.
+- Defer a custom carrier PCB until pinout, power and mechanical envelope are validated. Then create editable layout, run DRC and schematic parity, inspect return paths and antenna clearance, export STEP for CAD and review fabrication outputs before release. Do not call an ERC pass electrical validation.
+
+## 4. Mechanical design and 3D printing
+
+- First generate a dimensioned 1:1 paper cockpit template with a calibration scale and a measurement worksheet. Ask for actual cockpit, mount, display, connector, battery and printer measurements where needed. Record units, source, tolerance, datum and confidence for every dimension. Keep estimated dimensions clearly marked and prevent unresolved values from entering release exports.
+- Build parametric CadQuery Python sources in millimetres with a shared dimension file. Use verified manufacturer geometry or KiCad STEP where available. Start with simple component envelopes, fit coupons and an open bench cradle. Keep the final shell gated on paper fit and actual components. Distinguish the three-button Feather prototype from the future 2.7–3.2 inch four-button unit.
+- Model upper bezel, lower shell, lens ledge, button travel, PCB supports, fasteners, battery space, antenna clearance, cable bends, USB-C plug access, SD access, gasket path and replaceable quarter-turn mount insert. Keep screw tips and compression loads away from the cell. Verify mount geometry with the actual mating part. Provide assembly sequence, exploded view and section views.
+- Generate STEP assemblies, separate printable STL files and 3MF where supported, dimensioned PDF, previews and an export manifest. Test solid validity, closed meshes, scale, interference, intended contacts, minimum walls, tolerance stack, port access, fastener clearance and print-bed fit. Clearly distinguish automated checks from manual inspection. Test that a deliberate collision fails the checker.
+- Provide slicing guidance for the actual material, nozzle and printer. Print a clearance coupon and mating interface before a full case. Define physical tests for glove use, visibility, vibration, retention, heat, ingress and serviceability. Use a dummy load for mount testing before road use. Treat under 120 g, long runtime and IP67 as unverified design targets.
+
+## Handoff
+
+For each milestone record requirement, test ID, command, expected result, actual result, evidence path, hardware revision and remaining risk. Use distinct labels for proposed, compiled, simulated, bench-tested and road-tested. Mark skipped or failed checks explicitly. Keep editable sources, reproduction commands and reviewed exports portable. Respect licenses, record upstream revisions and keep private data out of Git.
+
+Finish each session with what changed, what I can run or open on my Mac, test outcomes, and the smallest physical action needed from me. For any measurement request include a diagram or annotated reference, the tool, exact measurement location and required units. Update the backlog and STATUS.md so another Codex session can continue without chat history.

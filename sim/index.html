@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RideOS · Bench 00</title>
+<style>
+*{box-sizing:border-box}body{background:#edf0e8;color:#182a2b;margin:0;font:16px system-ui;display:grid;min-height:100svh;place-items:center}main{width:min(92%,480px);padding:32px 0}header,footer,nav,.top,.row{display:flex;justify-content:space-between;align-items:center;gap:8px}header{margin:0 4px 26px;font-weight:800;letter-spacing:-1px;font-size:26px}small,.top,footer{font: bold 12px monospace;letter-spacing:1px}.case{background:#192428;border-radius:28px;padding:15px;box-shadow:0 9px 0 #0b1417,0 22px 40px #182a2b33}section{background:#092326;color:#eff9ea;border:1px solid #3c5454;padding:16px;border-radius:15px;font-variant-numeric:tabular-nums}.top{color:#c2f56d}.big{font-weight:740;font-size:clamp(58px,16vw,88px);letter-spacing:-.065em;line-height:1.5}span{font:600 14px system-ui;letter-spacing:0;color:#bed1ce}.row{border-top:1px solid #46605c;padding-top:12px;font-size:24px;font-weight:650}.row span{display:block;font-size:12px}nav{margin-top:14px}button{font:600 14px system-ui;padding:13px 6px;background:#354448;color:white;border:0;border-radius:10px;flex:1;cursor:pointer}button:last-child{background:#c2f56d;color:#132928}footer{margin-top:35px}p{line-height:1.55;font-size:14px}button:active{transform:translateY(2px)}
+</style><main><header>RideOS <small>BENCH / 00</small></header><div class="case"><section aria-live="polite"></section><nav><button id="prev">Previous</button><button id="loss">Drop link</button><button id="next">Next →</button></nav></div><footer>INTERACTIVE MOCKUP <small id="count"></small></footer><p>Cycle through Ride, Drivetrain and Climb. Drop the sensor link to see which values disappear. GPS and route data stay available. All readings are simulated.</p></main>
+<script>
+const pages=[['Ride','27.4','km/h',['Distance','68.2 km'],['Cadence','89 rpm',1],['Elapsed','2:29:20']],['Drivetrain','50 × 17','teeth',['Di2','74%',1],['Cadence','89 rpm',1],['Shifts','187']],['Climb','5.2','% grade',['To crest','1.8 km'],['Ascent','612 m'],['Power','214 W',1]]];
+let i=0,loss=false;
+const el=id=>document.getElementById(id);
+function draw(){
+const [title,num,unit,...fields]=pages[i];
+document.querySelector('section').innerHTML='<div class="top">'+title.toUpperCase()+' / SIM<b>'+(loss?'LINK LOST':'CONNECTED')+'</b></div><div class="big">'+(loss&&i===1?'—':num)+' <span>'+unit+'</span></div><div class="row">'+fields.map(([k,v,s])=>'<div><span>'+k+'</span>'+(s&&loss?'—':v)+'</div>').join('')+'</div>';
+el('loss').textContent=loss?'Restore':'Drop link';el('count').textContent='0'+(i+1)+' / 03'}
+el('next').onclick=()=>{i=(i+1)%3;draw()};el('prev').onclick=()=>{i=(i+2)%3;draw()};el('loss').onclick=()=>{loss=!loss;draw()};draw()
+</script></html>
