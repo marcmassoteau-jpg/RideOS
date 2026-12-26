@@ -32,3 +32,5 @@
 - Linux ESP-IDF 5.5.1, Xtensa GCC 14.2, QEMU Xtensa 9.0.0 esp32s3. Seven dashboard frames and the 900 m demo passed. See lab/evidence/uart.txt. Synthetic UART, no hardware display or radio qualification.
 
 - R4 glass study in lab/r4. Linux CI now handles CAD calibration after macOS capacity failures.
+
+- R4 visual concept, Blender, GLB, offline viewer and engineering report in lab/r4. CI run 51996654450 passed all four jobs. Component references provisional.

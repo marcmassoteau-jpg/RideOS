@@ -1,0 +1,7 @@
+Quantité;Fonction;Référence candidate;Vérification préalable
+1;Écran;Sharp LS027B7DH01A;2,7 pouces 400 × 240 monochrome. Confirmer nappe, disponibilité, contraste et polarisation
+1;Cellule;Adafruit 2011;LiPo 3,7 V 2000 mAh. Confirmer protection, connecteur, gonflement et régime de charge
+1;GNSS;u-blox SAM-M10Q-00B;Antenne intégrée. Prévoir une fenêtre RF et revoir le recouvrement du LCD
+4;Commandes;C&K KMR221GLFS;Confirmer indice de la variante et course avec membrane silicone. Prévoir des cartes latérales
+1;Support vélo;Garmin 010-11430-00;Support externe quart de tour. Mesurer le verrou et valider la pièce mâle dédiée
+1;Calculateur;Espressif ESP32-S3-MINI-1-N8;Vérifier mémoire et placer l’antenne au bord du circuit

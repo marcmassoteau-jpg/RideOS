@@ -32,8 +32,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
-          pip install cadquery==2.7.0 playwright scikit-fem==13.0.0 matplotlib
+          pip install cadquery==2.7.0 playwright scikit-fem==13.0.0 matplotlib reportlab
           python lab/r4/plate.py
+          python lab/r4/fit.py
+          (cd lab/r4 && python book.py)
           python -m playwright install --with-deps chromium
           python lab/browser_test.py
           python lab/r3/housing.py
@@ -56,5 +58,7 @@ jobs:
             lab/r3/R3.step
             lab/r4/plate.png
             lab/r4/mesh.csv
+            lab/r4/R4.pdf
+            lab/r4/*.step
             lab/evidence/*.png
             build/idf/qemu.log

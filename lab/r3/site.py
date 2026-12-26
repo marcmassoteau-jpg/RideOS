@@ -16,3 +16,13 @@ html=html.replace('</header>','''</header>
 &nbsp; · &nbsp; <a style="color:white" href="r3/rapport.pdf">Rapport PDF</a></nav>''')
 html=html.replace('PROTOTYPE &nbsp;', 'V2 &nbsp;').replace('joint actuel','joint V2')
 (dest/'index.html').write_text(html)
+r4=dest/'r4'
+r4.mkdir(exist_ok=True)
+for name in ('studio.html','R4.pdf','RideOS-R4.glb','aero.png','back.png','profile.png','plate.png','bom.csv'):
+    shutil.copyfile(lab/'r4'/name,r4/name)
+section="""<section class="lab" style="margin-top:18px">
+<small>R4  /  ÉTUDE DE FORME</small><h2>RideOS graphite</h2>
+<a href="r4/studio.html" style="margin:0"><img src="r4/aero.png" alt="RideOS R4 en perspective" style="width:100%;max-height:470px;object-fit:contain;background:#e6eaed"></a><br>
+<a href="r4/studio.html">Manipuler en 3D</a><a href="r4/R4.pdf">Dossier R4</a><a href="r4/RideOS-R4.glb" download>Modèle GLB</a><a href="r4/plate.png">Simulation de la vitre</a>
+<p>Concept de finition. Références à confirmer. Le modèle de plaque concerne la vitre seule. Le banc interactif ci-dessous reste celui de la V2.</p></section>"""
+(dest/'index.html').write_text(html.replace('<main>',section+'<main>'))
